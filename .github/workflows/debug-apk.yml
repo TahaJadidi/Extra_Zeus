@@ -1,0 +1,99 @@
+name: Build debug APK
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: debug-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Lite arm64 debug
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          submodules: false
+
+      - name: Checkout submodules (shallow)
+        run: |
+          git submodule sync --recursive
+          git submodule update --init --recursive --depth 1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37" \
+            "build-tools;36.0.0" \
+            "ndk;29.0.14206865" \
+            "cmake;4.0.0"
+
+      - name: Prepare API_KEYS and signing keystore
+        env:
+          APP_ID: ${{ secrets.APP_ID || '4' }}
+          APP_HASH: ${{ secrets.APP_HASH || '014b35b6184100b085b0d0572f9b5103' }}
+          MAPS_V2_API: ${{ secrets.MAPS_V2_API || '' }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS || 'extrazeus' }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD || 'extrazeus-ci' }}
+          SIGNING_KEY_STORE_PASSWORD: ${{ secrets.SIGNING_KEY_STORE_PASSWORD || 'extrazeus-ci' }}
+        run: |
+          set -euo pipefail
+          mkdir -p TMessagesProj/config
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > TMessagesProj/config/exteraGram.jks
+          else
+            rm -f TMessagesProj/config/exteraGram.jks
+            keytool -genkeypair -v \
+              -keystore TMessagesProj/config/exteraGram.jks \
+              -storetype PKCS12 \
+              -storepass "$SIGNING_KEY_STORE_PASSWORD" \
+              -keypass "$SIGNING_KEY_PASSWORD" \
+              -alias "$SIGNING_KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=ExtraZeus, OU=CI, O=ExtraZeus, L=NA, ST=NA, C=US"
+          fi
+          cat > API_KEYS <<EOF
+          APP_ID = ${APP_ID}
+          APP_HASH = "${APP_HASH}"
+          MAPS_V2_API = "${MAPS_V2_API}"
+          SIGNING_KEY_PASSWORD = ${SIGNING_KEY_PASSWORD}
+          SIGNING_KEY_ALIAS = ${SIGNING_KEY_ALIAS}
+          SIGNING_KEY_STORE_PASSWORD = ${SIGNING_KEY_STORE_PASSWORD}
+          EOF
+
+      - name: Assemble Lite arm64 debug
+        run: ./gradlew :TMessagesProj:assembleLiteArm64Debug --stacktrace --no-daemon
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ExtraZeus-lite-arm64-debug
+          path: |
+            TMessagesProj/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
