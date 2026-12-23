@@ -52,15 +52,11 @@ jobs:
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses > /dev/null || true
-          echo "--- available platforms (stable + preview channels) ---"
-          "$SDKMANAGER" --list 2>/dev/null | grep -Ei '^  platforms;' | sort -u || true
-          echo "--- preview channel ---"
-          "$SDKMANAGER" --list --channel=3 2>/dev/null | grep -Ei '^  platforms;' | sort -u || true
           "$SDKMANAGER" \
-            "platforms;android-37" \
+            "platforms;android-37.0" \
             "build-tools;36.0.0" \
             "ndk;29.0.14206865" \
-            "cmake;4.0.0"
+            "cmake;4.0.2"
 
       - name: Prepare API_KEYS and signing keystore
         env:
