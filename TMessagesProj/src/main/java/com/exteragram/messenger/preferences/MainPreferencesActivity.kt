@@ -80,7 +80,6 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         headerSettingsCell = HeaderSettingsCell(context)
         fragmentView = super.createView(context)
         if (parentLayout?.isRightLayout == true) actionBar.setBackButtonImage(R.drawable.ic_ab_close)
-        requestCommunity()
         return fragmentView
     }
 
@@ -96,18 +95,6 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.Links)))
-        val community = findCommunity()
-        val linkedPeers = community?.let { messagesController.getChatFull(it.id)?.linked_peers }
-        val chat = community ?: findChannel()
-        val title = chat?.title ?: getString(R.string.exteraAppName)
-        val subtitle = if (linkedPeers.isNullOrEmpty()) "@$CHANNEL_USERNAME · @$FORUM_USERNAME" else formatPluralString("CommunityWithChats", linkedPeers.size)
-        items.add(
-            CommunityCardCell.Factory.of(PreferenceItem.COMMUNITY.id, chat, title, subtitle)
-                .setLinkAlias("community", this)
-                .setLinkAlias("channel", this)
-                .setLinkAlias("chat", this)
-        )
-        items.add(uButton(PreferenceItem.CROWDIN, getString(R.string.Crowdin), R.drawable.msg_translate, "Crowdin", linkAlias = "crowdin"))
         items.add(uButton(PreferenceItem.SOURCE_CODE, getString(R.string.SourceCode), R.drawable.msg_delete, "GitHub", showDivider = false, linkAlias = "sourceCode"))
         items.add(UItem.asShadow())
     }
@@ -132,8 +119,8 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
                     showCommunityOptions(view)
                 }
             }
-            PreferenceItem.CROWDIN -> Browser.openUrl(parentActivity, "https://crowdin.com/project/exteralocales")
-            PreferenceItem.SOURCE_CODE -> Browser.openUrl(parentActivity, "https://github.com/exteraSquad/exteraGram")
+            PreferenceItem.CROWDIN -> Browser.openUrl(parentActivity, "https://github.com/TahaJadidi/Extra_Zeus")
+            PreferenceItem.SOURCE_CODE -> Browser.openUrl(parentActivity, "https://github.com/TahaJadidi/Extra_Zeus")
         }
     }
 
