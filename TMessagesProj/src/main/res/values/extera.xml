@@ -406,6 +406,7 @@
 
     <!-- General Appearance -->
     <string name="MaterialDesign3" translatable="false">Material Design 3</string>
+    <string name="M3Colors">Material 3 Colors</string>
     <string name="Sections">Sections</string>
     <string name="SeparateHeaders">Separate Headers</string>
     <string name="DividerStyle">Divider Style</string>

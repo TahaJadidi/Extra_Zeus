@@ -76,6 +76,7 @@ import androidx.core.math.MathUtils;
 
 import com.exteragram.messenger.DividerStyle;
 import com.exteragram.messenger.ExteraConfig;
+import com.extrazeus.material3.M3ThemeMapper;
 import com.exteragram.messenger.utils.text.LocaleUtils;
 import com.exteragram.messenger.utils.ui.MonetUtils;
 
@@ -6290,7 +6291,14 @@ public class Theme {
         if (accent != null) {
             gradientIcons = accent.fillAccentColors(currentColorsNoAccent, colors);
         }
-        applyCalculatedTableColors(currentColorsNoAccent, colors, currentTheme.isDark());
+        final boolean m3Dark = currentTheme.isDark();
+        if (ExteraConfig.getM3Colors()) {
+            String themeName = currentTheme.name;
+            boolean m3Amoled = "Monet Black".equals(themeName)
+                    || (currentTheme.assetName != null && currentTheme.assetName.toLowerCase(java.util.Locale.ROOT).contains("amoled"));
+            M3ThemeMapper.apply(colors, m3Dark, m3Amoled);
+        }
+        applyCalculatedTableColors(currentColorsNoAccent, colors, m3Dark);
         applyCalculatedArticleCodeColors(currentColorsNoAccent, colors, currentTheme.isDark());
         shouldDrawGradientIcons = gradientIcons;
         currentColors = colors;

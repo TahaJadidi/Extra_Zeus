@@ -263,6 +263,7 @@ var sectionsSeparatedHeaders: Boolean
     set(value) {
         sectionsSeparatedHeadersPreference = if (dividerStyle == DividerStyle.SEGMENTS) true else value
     }
+var m3Colors by BooleanPref(true)
 var newLoadingStyle by BooleanPref(true)
 var newSliderStyle by BooleanPref(true)
 var newSwitchStyle by BooleanPref(true)

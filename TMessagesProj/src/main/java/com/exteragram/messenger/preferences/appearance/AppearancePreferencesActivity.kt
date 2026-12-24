@@ -94,7 +94,8 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         NEW_NAVIGATION_BAR_STYLE,
         NEW_FAB_STYLE,
         NEW_PROFILE_ACTIONS_STYLE,
-        NEW_PLAYER_STYLE;
+        NEW_PLAYER_STYLE,
+        M3_COLORS;
 
         val id: Int = ordinal + 1
     }
@@ -118,6 +119,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
     private val md3Styles =
         SwitchGroup(this, AppearanceItem.MD3_STYLES, R.string.MaterialDesign3, linkAlias = "md3Styles").apply {
             onChanged(this@AppearancePreferencesActivity::updateMD3Styles)
+            add(AppearanceItem.M3_COLORS, R.string.M3Colors, ::m3Colors)
             add(AppearanceItem.NEW_LOADING_STYLE, R.string.NewLoadingStyle, ::newLoadingStyle)
             add(AppearanceItem.NEW_SLIDER_STYLE, R.string.NewSliderStyle, ::newSliderStyle)
             add(AppearanceItem.NEW_SWITCH_STYLE, R.string.NewSwitchStyle, ::newSwitchStyle)
@@ -312,7 +314,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             AppearanceItem.USE_SYSTEM_EMOJI -> handleUseSystemEmojiClick(item)
             AppearanceItem.MD3_STYLES, AppearanceItem.NEW_LOADING_STYLE, AppearanceItem.NEW_SLIDER_STYLE, AppearanceItem.NEW_SWITCH_STYLE,
             AppearanceItem.NEW_CHAT_HEADER_STYLE, AppearanceItem.NEW_NAVIGATION_BAR_STYLE, AppearanceItem.NEW_FAB_STYLE,
-            AppearanceItem.NEW_PROFILE_ACTIONS_STYLE, AppearanceItem.NEW_PLAYER_STYLE -> md3Styles.onClick(item)
+            AppearanceItem.NEW_PROFILE_ACTIONS_STYLE, AppearanceItem.NEW_PLAYER_STYLE, AppearanceItem.M3_COLORS -> md3Styles.onClick(item)
             AppearanceItem.GOOEY_AVATAR_ANIMATION -> toggleBooleanSettingAndRefresh(item) { gooeyAvatarAnimation = it }
             AppearanceItem.CUSTOM_THEMES -> toggleBooleanSettingAndRefresh(item) { customThemes = it }
             AppearanceItem.FORCE_SNOW -> {
@@ -381,6 +383,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
     }
 
     private fun updateMD3Styles() {
+        Theme.refreshThemeColors()
         avatarCornersPreviewCell?.updateSliderStyle()
         parentLayout.rebuildFragments(0)
     }
