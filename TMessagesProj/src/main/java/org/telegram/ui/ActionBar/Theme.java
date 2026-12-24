@@ -1680,9 +1680,12 @@ public class Theme {
             if (isDark != UNKNOWN) {
                 return isDark == DARK;
             }
-            if ("Dark Blue".equals(name) || "Night".equals(name) || "Monet Dark".equals(name) || "Monet Black".equals(name)) {
+            if ("Dark Blue".equals(name) || "Night".equals(name) || "Monet Dark".equals(name) || "Monet Black".equals(name)
+                    || "iOS Dark".equals(name) || "iOS Black".equals(name)
+                    || "Material Dark".equals(name) || "Material Black".equals(name)) {
                 isDark = DARK;
-            } else if ("Blue".equals(name) || "Arctic Blue".equals(name) || "Day".equals(name) || "Monet Light".equals(name)) {
+            } else if ("Blue".equals(name) || "Arctic Blue".equals(name) || "Day".equals(name) || "Monet Light".equals(name)
+                    || "iOS Light".equals(name) || "iOS Blue".equals(name) || "Material Light".equals(name)) {
                 isDark = LIGHT;
             }
             if (isDark == UNKNOWN) {
@@ -4144,6 +4147,76 @@ public class Theme {
             themesDict.put(themeInfo.name, themeInfo);
         }
 
+        themeInfo = new ThemeInfo();
+        themeInfo.name = "iOS Light";
+        themeInfo.assetName = "ios_light.attheme";
+        themeInfo.previewBackgroundColor = 0xfff2f2f7;
+        themeInfo.previewInColor = 0xffffffff;
+        themeInfo.previewOutColor = 0xff007aff;
+        themeInfo.sortIndex = 9;
+        themes.add(themeInfo);
+        themesDict.put(themeInfo.name, themeInfo);
+
+        themeInfo = new ThemeInfo();
+        themeInfo.name = "iOS Dark";
+        themeInfo.assetName = "ios_dark.attheme";
+        themeInfo.previewBackgroundColor = 0xff000000;
+        themeInfo.previewInColor = 0xff1c1c1e;
+        themeInfo.previewOutColor = 0xff0a84ff;
+        themeInfo.sortIndex = 10;
+        themes.add(themeInfo);
+        themesDict.put(themeInfo.name, themeInfo);
+
+        themeInfo = new ThemeInfo();
+        themeInfo.name = "iOS Black";
+        themeInfo.assetName = "ios_black.attheme";
+        themeInfo.previewBackgroundColor = 0xff000000;
+        themeInfo.previewInColor = 0xff1c1c1e;
+        themeInfo.previewOutColor = 0xff0a84ff;
+        themeInfo.sortIndex = 11;
+        themes.add(themeInfo);
+        themesDict.put(themeInfo.name, themeInfo);
+
+        themeInfo = new ThemeInfo();
+        themeInfo.name = "iOS Blue";
+        themeInfo.assetName = "ios_blue.attheme";
+        themeInfo.previewBackgroundColor = 0xffdcebfa;
+        themeInfo.previewInColor = 0xffffffff;
+        themeInfo.previewOutColor = 0xff007aff;
+        themeInfo.sortIndex = 12;
+        themes.add(themeInfo);
+        themesDict.put(themeInfo.name, themeInfo);
+
+        themeInfo = new ThemeInfo();
+        themeInfo.name = "Material Light";
+        themeInfo.assetName = "material_light.attheme";
+        themeInfo.previewBackgroundColor = 0xfff7f2fa;
+        themeInfo.previewInColor = 0xffece6f0;
+        themeInfo.previewOutColor = 0xff6750a4;
+        themeInfo.sortIndex = 13;
+        themes.add(themeInfo);
+        themesDict.put(themeInfo.name, themeInfo);
+
+        themeInfo = new ThemeInfo();
+        themeInfo.name = "Material Dark";
+        themeInfo.assetName = "material_dark.attheme";
+        themeInfo.previewBackgroundColor = 0xff141218;
+        themeInfo.previewInColor = 0xff2b2930;
+        themeInfo.previewOutColor = 0xffd0bcff;
+        themeInfo.sortIndex = 14;
+        themes.add(themeInfo);
+        themesDict.put(themeInfo.name, themeInfo);
+
+        themeInfo = new ThemeInfo();
+        themeInfo.name = "Material Black";
+        themeInfo.assetName = "material_black.attheme";
+        themeInfo.previewBackgroundColor = 0xff000000;
+        themeInfo.previewInColor = 0xff111111;
+        themeInfo.previewOutColor = 0xffd0bcff;
+        themeInfo.sortIndex = 15;
+        themes.add(themeInfo);
+        themesDict.put(themeInfo.name, themeInfo);
+
         String themesString = themeConfig.getString("themes2", null);
 
         int remoteVersion = themeConfig.getInt("remote_version", 0);
@@ -6292,9 +6365,10 @@ public class Theme {
             gradientIcons = accent.fillAccentColors(currentColorsNoAccent, colors);
         }
         final boolean m3Dark = currentTheme.isDark();
-        if (ExteraConfig.getM3Colors()) {
-            String themeName = currentTheme.name;
-            boolean m3Amoled = "Monet Black".equals(themeName)
+        final String themeName = currentTheme.name == null ? "" : currentTheme.name;
+        // iOS theme presets keep their own palette; only Material/Monet/default themes follow the M3 colour engine.
+        if (ExteraConfig.getM3Colors() && !themeName.startsWith("iOS ")) {
+            boolean m3Amoled = "Monet Black".equals(themeName) || "Material Black".equals(themeName)
                     || (currentTheme.assetName != null && currentTheme.assetName.toLowerCase(java.util.Locale.ROOT).contains("amoled"));
             M3ThemeMapper.apply(colors, m3Dark, m3Amoled);
         }
