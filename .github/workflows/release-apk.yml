@@ -6,11 +6,11 @@ on:
       tag:
         description: Release tag
         required: true
-        default: v13.2.2-extrazeus.3
+        default: v13.2.2-extrazeus.4
       title:
         description: Release title
         required: true
-        default: ExtraZeus 13.2.2 - Material 3 (Aether Proxy)
+        default: ExtraZeus 13.2.2 - Material 3 + iOS Themes + iOSExp
       prerelease:
         description: Mark as pre-release
         type: boolean
@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   release:
-    name: Lite arm64 release APK
+    name: Full arm64 release APK
     runs-on: ubuntu-latest
     timeout-minutes: 360
 
@@ -43,6 +43,11 @@ jobs:
         run: |
           git submodule sync --recursive
           git submodule update --init --recursive --depth 1
+
+      - name: Set up Python 3.11 (full flavor plugin runtime)
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
@@ -97,8 +102,11 @@ jobs:
           SIGNING_KEY_STORE_PASSWORD = ${SIGNING_KEY_STORE_PASSWORD}
           EOF
 
-      - name: Assemble Lite arm64 release
-        run: ./gradlew :TMessagesProj:assembleLiteArm64Release --stacktrace --no-daemon
+      - name: Assemble Full arm64 release
+        env:
+          BUILD_PYTHON: python
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew :TMessagesProj:assembleFullArm64Release --stacktrace --no-daemon
 
       - name: Verify APK signature and checksum
         run: |
@@ -109,15 +117,15 @@ jobs:
             exit 1
           fi
           mkdir -p dist
-          cp "$APK" dist/ExtraZeus-lite-arm64-release.apk
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs dist/ExtraZeus-lite-arm64-release.apk
-          (cd dist && sha256sum ExtraZeus-lite-arm64-release.apk > ExtraZeus-lite-arm64-release.apk.sha256)
+          cp "$APK" dist/ExtraZeus-full-arm64-release.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs dist/ExtraZeus-full-arm64-release.apk
+          (cd dist && sha256sum ExtraZeus-full-arm64-release.apk > ExtraZeus-full-arm64-release.apk.sha256)
           ls -lh dist
 
       - name: Upload release APK artifact
         uses: actions/upload-artifact@v6
         with:
-          name: ExtraZeus-lite-arm64-release
+          name: ExtraZeus-full-arm64-release
           path: dist/*
           if-no-files-found: error
           retention-days: 90
@@ -140,19 +148,22 @@ jobs:
             PRERELEASE="false"
           fi
           NOTES="$(cat <<EOF
-          ExtraZeus Material 3 build for ARM64 (lite flavor).
+          ExtraZeus Material 3 build for ARM64 (full flavor with Python plugin support).
 
           - ExtraZeus app name, new ExtraZeus launcher icon and header logo
           - ExtraZeus Badges section in Settings -> Other with the new ExtraZeus badge (attachment 1000007435)
           - Removed exteraGram support/donation entries from settings and badge flows
           - Material 3 color engine: dynamic system colors on Android 12+, baseline fallback below, light/dark/AMOLED surfaces
           - M3 colors toggle in Settings -> Appearance -> Material Design 3 -> Material 3 Colors
+          - Built-in Material themes (Material Light, Material Dark, Material Black)
+          - Built-in iOS themes (iOS Light, iOS Dark, iOS Black, iOS Blue)
+          - iOS Experience (iOSExp) v2.0.0 plugin by @itsRin and @rPlugin preinstalled and enabled on first launch (Settings -> Plugins; notice and attribution in third_party/ios-exp and APK assets/plugins/bundled/NOTICE.txt)
           - Optional Aether v2.5.0 proxy row in Settings -> Proxy (bundled unmodified ARM64 binary, AGPL-3.0; license, notices and source offer in third_party/aether and APK assets/aether; auto-starts when selected, local SOCKS5 127.0.0.1:1819)
           - Aether is only a network proxy option, not a Telegram login bypass; Telegram login still requires your own API_ID/API_HASH
           - Built from commit ${{ github.sha }}
           - Signed release APK (verified with apksigner)
 
-          Preview notes: package name is still com.exteragram.messenger; on-device login requires your own Telegram API_ID/API_HASH and is not yet verified with the default public key.
+          Notes: package name is still com.exteragram.messenger. Full flavor uses Python 3.11/Chaquopy and method-hooking libraries; login requires your own Telegram API_ID/API_HASH. On-device login and plugin runtime are only verified after install if a device is available.
           EOF
           )"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
