@@ -181,7 +181,7 @@ object M3ThemeMapper {
         colors.put(Theme.key_actionBarDefaultSubmenuItem, onSurface)
         colors.put(Theme.key_actionBarDefaultSubmenuItemIcon, onSurfaceVariant)
         colors.put(Theme.key_actionBarDefaultSubmenuSeparator, outlineVariant)
-        colors.put(Theme.key_actionBarDefaultArchived, surfaceContainerHigh)
+        colors.put(Theme.key_actionBarDefaultArchived, surfaceHigh)
         colors.put(Theme.key_actionBarDefaultArchivedTitle, onSurface)
         colors.put(Theme.key_actionBarDefaultArchivedIcon, onSurface)
         colors.put(Theme.key_actionBarDefaultArchivedSearch, onSurface)
@@ -500,7 +500,7 @@ object M3ThemeMapper {
 
         // Bottom sheets and player
         colors.put(Theme.key_sheet_scrollUp, surfaceHigh)
-        colors.put(Theme.key_sheet_other, surfaceContainerLow)
+        colors.put(Theme.key_sheet_other, surfaceLow)
         colors.put(Theme.key_player_actionBarTitle, onSurface)
         colors.put(Theme.key_player_actionBarSubtitle, onSurfaceVariant)
         colors.put(Theme.key_player_actionBarItems, onSurfaceVariant)
