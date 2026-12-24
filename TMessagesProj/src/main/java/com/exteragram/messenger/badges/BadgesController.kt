@@ -53,6 +53,20 @@ import org.telegram.ui.Components.AnimatedEmojiDrawable
 import org.telegram.ui.Components.BulletinFactory
 import java.util.function.Consumer
 
+private var extraZeusBadgeBitmap: Bitmap? = null
+
+private fun loadExtraZeusBadgeBitmap(): Bitmap? {
+    extraZeusBadgeBitmap?.let { return it }
+    return try {
+        BitmapFactory.decodeResource(ApplicationLoader.applicationContext.resources, R.drawable.extrazeus_badge)?.also {
+            extraZeusBadgeBitmap = it
+        }
+    } catch (e: Throwable) {
+        FileLog.e(e)
+        null
+    }
+}
+
 object BadgesController {
 
     private val scope = backgroundScope()
@@ -65,8 +79,6 @@ object BadgesController {
     const val EXTRAZEUS_BADGE_ID = -2L
 
     val EXTRAZEUS_BADGE = BadgeDTO(EXTRAZEUS_BADGE_ID, null)
-
-    private var extraZeusBadgeBitmap: Bitmap? = null
 
     val DEV_BADGE = BadgeDTO(5359407509327085568L, null)
     val SUPPORTER_BADGE = BadgeDTO(5391059537102927631L, null)
@@ -96,7 +108,7 @@ object BadgesController {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
         override fun draw(canvas: Canvas) {
-            val bitmap = extraZeusBadgeBitmap ?: loadExtraZeusBadgeBitmap() ?: return
+            val bitmap = loadExtraZeusBadgeBitmap() ?: return
             canvas.drawBitmap(bitmap, null, bounds, paint)
         }
 
@@ -118,18 +130,6 @@ object BadgesController {
 
     @JvmStatic
     fun getExtraZeusBadgeDrawable(): Drawable = ExtraZeusBadgeDrawable()
-
-    private fun loadExtraZeusBadgeBitmap(): Bitmap? {
-        extraZeusBadgeBitmap?.let { return it }
-        return try {
-            BitmapFactory.decodeResource(ApplicationLoader.applicationContext.resources, R.drawable.extrazeus_badge)?.also {
-                extraZeusBadgeBitmap = it
-            }
-        } catch (e: Throwable) {
-            FileLog.e(e)
-            null
-        }
-    }
 
     @JvmStatic
     fun isExtraZeusBadge(badge: BadgeDTO?): Boolean = badge?.documentId == EXTRAZEUS_BADGE_ID
