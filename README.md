@@ -22,6 +22,9 @@
 - Plugins written in Python that can hook into the app, with their own settings and an SDK
   ([`plugins-pysdk`](plugins-pysdk/README.md)).
 - Material You themes, icon packs and alternative app icons.
+- ExtraZeus built-in presets for **Material Light / Dark / Black** and **iOS Light / Dark / Black / Blue**.
+- Full builds preinstall the **iOS Experience** (`iOSExp`) v2.0.0 plugin by `@itsRin` and `@rPlugin`;
+  see [`third_party/ios-exp/`](third_party/ios-exp/README.md) for attribution and notice details.
 - A long list of interface and chat options that the official client does not have.
 - An optional **Aether** local proxy for ARM64 builds (Settings → Proxy). Aether v2.5.0 is bundled
   unmodified under AGPL-3.0 and listens only on `127.0.0.1:1819`. It is a network proxy, not a

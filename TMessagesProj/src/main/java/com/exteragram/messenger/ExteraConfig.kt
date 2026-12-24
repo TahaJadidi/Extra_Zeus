@@ -524,6 +524,12 @@ fun loadConfig() {
                 editor.putBoolean("pluginsEngine", false).apply()
         } else {
             pluginsEngine = preferences.getBoolean("pluginsEngine", false)
+            if (!preferences.getBoolean("bundledIosExpEngineActivated", false)) {
+                pluginsEngine = true
+                editor.putBoolean("pluginsEngine", true)
+                    .putBoolean("bundledIosExpEngineActivated", true)
+                    .apply()
+            }
         }
 
         migrateProxyConditions()

@@ -225,6 +225,7 @@ class PluginsController private constructor() : PluginsHooks {
         if (!pluginsDir.exists()) {
             SimpliFiles.directory(pluginsDir).create()
         }
+        installBundledPlugins()
 
         val engines = getEngines().values.toList()
         val loadedEngines = AtomicInteger(0)
@@ -1041,6 +1042,34 @@ class PluginsController private constructor() : PluginsHooks {
             "plugin_settings",
             Activity.MODE_PRIVATE
         )
+    }
+
+    private fun installBundledPlugins() {
+        try {
+            if (!pluginsDir.exists()) {
+                SimpliFiles.directory(pluginsDir).create()
+            }
+            val assetName = "plugins/bundled/iOSExp.py"
+            val bytes = ApplicationLoader.applicationContext.assets.open(assetName).use { it.readBytes() }
+            val pluginFile = File(pluginsDir, "iOSExp.py")
+            val installKey = "bundled_ios_exp_installed"
+            val firstInstall = !preferences.getBoolean(installKey, false)
+            val needsWrite = !pluginFile.exists() || !pluginFile.readBytes().contentEquals(bytes)
+            if (needsWrite) {
+                pluginFile.parentFile?.mkdirs()
+                pluginFile.writeBytes(bytes)
+                if (firstInstall) {
+                    preferences.edit {
+                        putBoolean(PREF_PLUGIN_ENABLED_KEY_PREFIX + "iOSExp", true)
+                    }
+                }
+            }
+            if (firstInstall) {
+                preferences.edit { putBoolean(installKey, true) }
+            }
+        } catch (t: Throwable) {
+            FileLog.e("Failed to install bundled iOS Experience plugin", t)
+        }
     }
 
     private fun isOnPluginsQueueThread(): Boolean {

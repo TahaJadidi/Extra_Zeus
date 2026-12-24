@@ -1,0 +1,16 @@
+iOS Experience plugin (iOSExp) v2.0.0 - bundled third-party plugin
+====================================================================
+
+Authors: @itsRin, @rPlugin
+Plugin ID: iOSExp
+Source file: plugins/bundled/iOSExp.py (installed as iOSExp.py)
+SHA-256: 7a202457a7d8bde50407edddb24e47467719e22f161dcf15c4ace2a5b420aee3
+Embedded engine dex SHA-1: 3f274b68a04ac894631a518baee0a07f1588d06a
+
+The plugin is bundled unmodified from the copy supplied by the user. It is a separate
+third-party project and is not affiliated with ExtraZeus, exteraGram, Telegram, or Apple.
+Its name and branding belong to its authors.
+
+iOS Experience provides liquid-glass chat header behaviour, animations and related header
+settings. It is not a complete app theme. ExtraZeus built-in iOS colour themes are separate
+assets (ios_light.attheme, ios_dark.attheme, ios_black.attheme, ios_blue.attheme).
