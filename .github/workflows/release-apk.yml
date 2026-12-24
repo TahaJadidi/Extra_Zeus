@@ -6,11 +6,11 @@ on:
       tag:
         description: Release tag
         required: true
-        default: v13.2.2-extrazeus.1
+        default: v13.2.2-extrazeus.2
       title:
         description: Release title
         required: true
-        default: ExtraZeus 13.2.2 - Material 3
+        default: ExtraZeus 13.2.2 - Material 3 (Branding & Badges)
       prerelease:
         description: Mark as pre-release
         type: boolean
@@ -142,12 +142,15 @@ jobs:
           NOTES="$(cat <<EOF
           ExtraZeus Material 3 build for ARM64 (lite flavor).
 
+          - ExtraZeus app name, new ExtraZeus launcher icon and header logo
+          - ExtraZeus Badges section in Settings -> Other with the new ExtraZeus badge (attachment 1000007435)
+          - Removed exteraGram support/donation entries from settings and badge flows
           - Material 3 color engine: dynamic system colors on Android 12+, baseline fallback below, light/dark/AMOLED surfaces
           - M3 colors toggle in Settings -> Appearance -> Material Design 3 -> Material 3 Colors
           - Built from commit ${{ github.sha }}
           - Signed release APK (verified with apksigner)
 
-          Preview notes: on-device login and push notifications are not yet verified; package name, name and icon rebrand are not applied yet.
+          Preview notes: package name is still com.exteragram.messenger; on-device login requires your own Telegram API_ID/API_HASH and is not yet verified with the default public key.
           EOF
           )"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
