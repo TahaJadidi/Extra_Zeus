@@ -14,6 +14,13 @@
 
 package com.exteragram.messenger.badges
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.drawable.Drawable
 import android.widget.FrameLayout
 import com.exteragram.messenger.api.ApiController
 import com.exteragram.messenger.api.db.ExteraDatabase
@@ -21,15 +28,16 @@ import com.exteragram.messenger.api.dto.BadgeDTO
 import com.exteragram.messenger.api.dto.ProfileDTO
 import com.exteragram.messenger.api.model.ProfileStatus
 import com.exteragram.messenger.badges.source.ApiBadgeSource
-import com.exteragram.messenger.components.SupporterBottomSheet
 import com.exteragram.messenger.components.supporter.SupporterEnterFrom
 import com.exteragram.messenger.utils.backgroundScope
 import com.exteragram.messenger.utils.chats.ChatUtils
 import com.exteragram.messenger.utils.network.RemoteUtils
 import com.exteragram.messenger.utils.text.LocaleUtils
+import com.exteragram.messenger.showExtraZeusBadge
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesController
@@ -54,6 +62,12 @@ object BadgesController {
 
     private const val NAME_PLACEHOLDER = "{name}"
 
+    const val EXTRAZEUS_BADGE_ID = -2L
+
+    val EXTRAZEUS_BADGE = BadgeDTO(EXTRAZEUS_BADGE_ID, null)
+
+    private var extraZeusBadgeBitmap: Bitmap? = null
+
     val DEV_BADGE = BadgeDTO(5359407509327085568L, null)
     val SUPPORTER_BADGE = BadgeDTO(5391059537102927631L, null)
     val TRUSTED_BADGE = BadgeDTO(5452008215409629764L, null) // TODO: update emoji
@@ -76,6 +90,53 @@ object BadgesController {
                 if (!schemaStale) SupporterWelcomeController.check()
             }
         }
+    }
+
+    class ExtraZeusBadgeDrawable : Drawable() {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+
+        override fun draw(canvas: Canvas) {
+            val bitmap = extraZeusBadgeBitmap ?: loadExtraZeusBadgeBitmap() ?: return
+            canvas.drawBitmap(bitmap, null, bounds, paint)
+        }
+
+        override fun setAlpha(alpha: Int) {
+            paint.alpha = alpha
+        }
+
+        override fun setColorFilter(colorFilter: ColorFilter?) {
+            // Keep the original ExtraZeus badge colors; callers pass status tint filters.
+        }
+
+        @Deprecated("Deprecated in Java")
+        override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+
+        override fun getIntrinsicWidth(): Int = -1
+
+        override fun getIntrinsicHeight(): Int = -1
+    }
+
+    @JvmStatic
+    fun getExtraZeusBadgeDrawable(): Drawable = ExtraZeusBadgeDrawable()
+
+    private fun loadExtraZeusBadgeBitmap(): Bitmap? {
+        extraZeusBadgeBitmap?.let { return it }
+        return try {
+            BitmapFactory.decodeResource(ApplicationLoader.applicationContext.resources, R.drawable.extrazeus_badge)?.also {
+                extraZeusBadgeBitmap = it
+            }
+        } catch (e: Throwable) {
+            FileLog.e(e)
+            null
+        }
+    }
+
+    @JvmStatic
+    fun isExtraZeusBadge(badge: BadgeDTO?): Boolean = badge?.documentId == EXTRAZEUS_BADGE_ID
+
+    @JvmStatic
+    fun refreshBadges() {
+        notifyBadgesChanged()
     }
 
     fun onProfilesSynced(profiles: List<ProfileDTO>) {
@@ -108,6 +169,9 @@ object BadgesController {
             val apiBadge = apiBadgeSource.getBadge(id, isUser)
             if (apiBadge != null) {
                 return apiBadge
+            }
+            if (isUser && id == UserConfig.getInstance(UserConfig.selectedAccount).clientUserId && showExtraZeusBadge) {
+                return EXTRAZEUS_BADGE
             }
         } catch (e: Exception) {
             FileLog.e(e)
@@ -232,19 +296,21 @@ object BadgesController {
         enterFrom: SupporterEnterFrom? = null
     ) {
         user ?: return
+        val badge = getBadge(user) ?: return
+        if (isExtraZeusBadge(badge)) {
+            BulletinFactory.of(fragment)
+                .createSimpleBulletin(
+                    R.drawable.extrazeus_badge,
+                    LocaleController.getString(R.string.ExtraZeusBadgeTitle),
+                    LocaleController.getString(R.string.ExtraZeusBadgeInfo)
+                )
+                .show()
+            return
+        }
         val isDev = isDeveloper(user)
-        if (!isDev && user.id == UserConfig.getInstance(fragment.currentAccount).clientUserId && isSupporter(user.id)) {
-            SupporterBottomSheet.showAlert(fragment, null, resourcesProvider, enterFrom)
-        } else if (isDev || hasCustomBadge(user)) {
-            val badge = getBadge(user) ?: return
+        if (isDev || hasCustomBadge(user)) {
             val fallbackText = LocaleController.formatString(if (isDev) R.string.Developer else R.string.Supporter, user.first_name)
-            showBadgeBulletin(fragment, badge, formatBadgeText(badge, UserObject.getUserName(user), fallbackText), resourcesProvider, fragment.currentAccount, null, if (isDev) {
-                null
-            } else {
-                Runnable { SupporterBottomSheet.showAlert(fragment, user, resourcesProvider) }
-            })
-        } else {
-            SupporterBottomSheet.showAlert(fragment, user, resourcesProvider, enterFrom)
+            showBadgeBulletin(fragment, badge, formatBadgeText(badge, UserObject.getUserName(user), fallbackText), resourcesProvider, fragment.currentAccount, null, null)
         }
     }
 
@@ -283,12 +349,7 @@ object BadgesController {
             LocaleController.formatString(R.string.Supporter, chat.title)
         }
         val text = formatBadgeText(badge, chat.title, fallbackText)
-        val btn = showButton ?: !(isExtera || isTrusted)
-        showBadgeBulletin(fragment, badge, text, resourcesProvider, account, containerLayout, if (btn) {
-            Runnable { SupporterBottomSheet.showAlert(fragment, chat, resourcesProvider) }
-        } else {
-            null
-        })
+        showBadgeBulletin(fragment, badge, text, resourcesProvider, account, containerLayout, null)
     }
 
     private fun showBadgeBulletin(

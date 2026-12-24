@@ -1,5 +1,6 @@
 package org.telegram.ui.Components;
 
+import com.exteragram.messenger.badges.BadgesController;
 import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.graphics.Canvas;
@@ -1150,6 +1151,7 @@ public class AnimatedEmojiDrawable extends Drawable {
         private int size;
         private int alpha = 255;
         boolean attached;
+        private boolean extraZeusBadge;
         private Theme.ResourcesProvider resourcesProvider;
 
         public SwapAnimatedEmojiDrawable(View parentView, int size) {
@@ -1360,6 +1362,43 @@ public class AnimatedEmojiDrawable extends Drawable {
         }
 
         public boolean set(long documentId, int cacheType, boolean animated) {
+            if (documentId == BadgesController.EXTRAZEUS_BADGE_ID) {
+                if (extraZeusBadge && drawables[0] != null) {
+                    return false;
+                }
+                Drawable badgeDrawable = BadgesController.getExtraZeusBadgeDrawable();
+                if (animated && drawables[0] != null) {
+                    changeProgress.set(0, true);
+                    if (drawables[1] != null) {
+                        if (attached && drawables[1] instanceof AnimatedEmojiDrawable) {
+                            ((AnimatedEmojiDrawable) drawables[1]).removeView(this);
+                        }
+                    }
+                    drawables[1] = drawables[0];
+                } else {
+                    changeProgress.set(1, true);
+                    boolean attachedLocal = attached;
+                    if (attachedLocal) {
+                        detach();
+                    }
+                    if (drawables[1] != null && attached && drawables[1] instanceof AnimatedEmojiDrawable) {
+                        ((AnimatedEmojiDrawable) drawables[1]).removeView(this);
+                    }
+                    drawables[1] = null;
+                    if (attachedLocal) {
+                        attach();
+                    }
+                }
+                extraZeusBadge = true;
+                drawables[0] = badgeDrawable;
+                lastColor = null;
+                colorFilter = null;
+                colorFilterLastColor = 0;
+                play();
+                invalidate();
+                return true;
+            }
+            extraZeusBadge = false;
             if (drawables[0] instanceof AnimatedEmojiDrawable && ((AnimatedEmojiDrawable) drawables[0]).getDocumentId() == documentId) {
                 return false;
             }
@@ -1409,6 +1448,7 @@ public class AnimatedEmojiDrawable extends Drawable {
         }
 
         public void set(TLRPC.Document document, int cacheType, boolean animated) {
+            extraZeusBadge = false;
             if (drawables[0] instanceof AnimatedEmojiDrawable && document != null && ((AnimatedEmojiDrawable) drawables[0]).getDocumentId() == document.id) {
                 return;
             }
@@ -1452,6 +1492,7 @@ public class AnimatedEmojiDrawable extends Drawable {
         }
 
         public void set(Drawable drawable, boolean animated) {
+            extraZeusBadge = false;
             if (drawables[0] == drawable) {
                 return;
             }

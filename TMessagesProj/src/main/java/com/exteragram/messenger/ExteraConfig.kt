@@ -264,6 +264,7 @@ var sectionsSeparatedHeaders: Boolean
         sectionsSeparatedHeadersPreference = if (dividerStyle == DividerStyle.SEGMENTS) true else value
     }
 var m3Colors by BooleanPref(true)
+var showExtraZeusBadge by BooleanPref(true, "showExtraZeusBadge")
 var newLoadingStyle by BooleanPref(true)
 var newSliderStyle by BooleanPref(true)
 var newSwitchStyle by BooleanPref(true)
