@@ -846,6 +846,15 @@
     <string name="ExportDeleted">Export deleted.</string>
     <string name="ExportDeleteFailed">Couldn\'t delete the export.</string>
 
+    <!-- Aether proxy -->
+    <string name="AetherProxy">Aether Proxy</string>
+    <string name="AetherProxyStarting">Starting…</string>
+    <string name="AetherProxyRunning">Running</string>
+    <string name="AetherProxyStopped">Stopped</string>
+    <string name="AetherProxyUnsupported">Not supported on this device</string>
+    <string name="AetherProxyStarted">Aether proxy is running on 127.0.0.1:1819.</string>
+    <string name="AetherProxyError">Could not start Aether proxy.</string>
+
     <!-- ExtraZeus badges -->
     <string name="ExtraZeusBadges">ExtraZeus Badges</string>
     <string name="ExtraZeusBadgeTitle">ExtraZeus Badge</string>

@@ -43,6 +43,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.ProxyDisableCondition;
+import com.exteragram.messenger.proxy.AetherProxyController;
 import com.exteragram.messenger.proxy.ProxyController;
 import com.exteragram.messenger.utils.ui.PopupUtils;
 
@@ -58,6 +59,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.RequestTimeDelegate;
+import org.telegram.utils.proxy.ProxySettings;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.SimpleActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
@@ -102,6 +104,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
 
     private int rowCount;
     private int mainHeaderRow;
+    private int aetherRow;
     @Keep
     private int useProxyRow;
     private int proxyDisableRow;
@@ -659,6 +662,8 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                     }
                 }
                 reapplyCurrentProxySettings();
+            } else if (actualPosition == aetherRow) {
+                handleAetherProxyClick();
             } else if (actualPosition == proxyAddRow) {
                 presentFragment(new ProxySettingsActivity());
             } else if (actualPosition == deleteAllRow) {
@@ -801,6 +806,103 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             return false;
         }
         return super.onBackPressed(invoked);
+    }
+
+    private ProxySettings buildAetherSettings() {
+        return ProxySettings.builder()
+                .setType(ProxySettings.Type.SOCKS5)
+                .setAddress(AetherProxyController.HOST)
+                .setPort(AetherProxyController.PORT)
+                .setUser("")
+                .setPassword("")
+                .setSecret("")
+                .build();
+    }
+
+    private String getAetherStatusText() {
+        if (!AetherProxyController.isSupported()) {
+            return getString(R.string.AetherProxyUnsupported);
+        }
+        if (AetherProxyController.isStarting()) {
+            return getString(R.string.AetherProxyStarting);
+        }
+        if (AetherProxyController.isRunning()) {
+            return getString(R.string.AetherProxyRunning);
+        }
+        return getString(R.string.AetherProxyStopped);
+    }
+
+    private void handleAetherProxyClick() {
+        if (AetherProxyController.isStarting()) {
+            AetherProxyController.stop();
+            if (listAdapter != null) {
+                listAdapter.notifyItemChanged(aetherRow);
+            }
+            return;
+        }
+        if (AetherProxyController.isRunning()) {
+            AetherProxyController.stop();
+            SharedConfig.ProxyInfo current = ProxyController.getInstance().getCurrentProxy();
+            if (current != null && current.settings.equals(buildAetherSettings())) {
+                useProxySettings = false;
+                SharedPreferences.Editor editor = MessagesController.getGlobalMainSettings().edit();
+                editor.putBoolean("proxy_enabled", false);
+                editor.apply();
+                reapplyCurrentProxySettings();
+                if (listAdapter != null) {
+                    listAdapter.notifyItemChanged(useProxyRow, ListAdapter.PAYLOAD_CHECKED_CHANGED);
+                }
+            }
+            if (listAdapter != null) {
+                listAdapter.notifyItemChanged(aetherRow);
+            }
+            return;
+        }
+        AetherProxyController.start((success, error) -> {
+            if (success) {
+                enableAetherProxy();
+                if (getParentActivity() != null && listAdapter != null) {
+                    BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, getString(R.string.AetherProxyStarted)).show();
+                }
+            } else if (error != null && getParentActivity() != null && listAdapter != null) {
+                String message = getString(R.string.AetherProxyError);
+                if (!TextUtils.isEmpty(error)) {
+                    message = message + "\n" + error;
+                }
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.error, message).show();
+            }
+            if (listAdapter != null) {
+                listAdapter.notifyItemChanged(aetherRow);
+            }
+        });
+        if (listAdapter != null) {
+            listAdapter.notifyItemChanged(aetherRow);
+        }
+    }
+
+    private void enableAetherProxy() {
+        ProxyController proxyController = ProxyController.getInstance();
+        SharedConfig.ProxyInfo info = new SharedConfig.ProxyInfo(buildAetherSettings());
+        SharedConfig.ProxyInfo stored = proxyController.saveProxy(info, null, LocaleController.getString(R.string.AetherProxy));
+        long now = SystemClock.elapsedRealtime();
+        stored.available = true;
+        stored.availableCheckTime = now;
+        stored.checking = false;
+        stored.ping = 0;
+        proxyController.saveProxyList();
+        proxyController.setCurrentProxy(stored);
+        useProxySettings = true;
+        SharedPreferences.Editor editor = MessagesController.getGlobalMainSettings().edit();
+        stored.settings.toSharedPreferences(editor);
+        editor.putBoolean("proxy_enabled", true);
+        editor.apply();
+        ConnectionsManager.setProxySettings(true, stored.settings);
+        if (getParentActivity() != null) {
+            NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.proxySettingsChanged);
+            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
+            NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.proxySettingsChanged);
+            updateRows(true);
+        }
     }
 
     private void showProxyDisableDialog() {
@@ -1095,6 +1197,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             proxyStartRow = -1;
             proxyEndRow = -1;
         }
+        aetherRow = rowCount++;
         proxyAddRow = rowCount++;
         proxyShadowRow = rowCount++;
         if (proxyList.size() >= 10) {
@@ -1306,7 +1409,9 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                     TextSettingsCell textCell = (TextSettingsCell) holder.itemView;
                     ThemeBind.textColor(textCell.getTextView(), Theme.key_windowBackgroundWhiteBlackText);
                     textCell.setBetterLayout(position == proxyDisableRow);
-                    if (position == proxyAddRow) {
+                    if (position == aetherRow) {
+                        textCell.setTextAndValue(getString(R.string.AetherProxy), getAetherStatusText(), true);
+                    } else if (position == proxyAddRow) {
                         textCell.setText(getString(R.string.AddProxy), deleteAllRow != -1);
                     } else if (position == deleteAllRow) {
                         ThemeBind.textColor(textCell.getTextView(), Theme.key_text_RedRegular);
@@ -1437,7 +1542,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
             int position = holder.getAdapterPosition();
-            return position == useProxyRow || position == proxyDisableRow || position == rotationRow || position == proxyAddRow || position == deleteAllRow || position >= proxyStartRow && position < proxyEndRow;
+            return position == useProxyRow || position == proxyDisableRow || position == rotationRow || position == aetherRow || position == proxyAddRow || position == deleteAllRow || position >= proxyStartRow && position < proxyEndRow;
         }
 
         @Override
@@ -1491,6 +1596,8 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                 return -1;
             } else if (position == proxyShadowRow) {
                 return -2;
+            } else if (position == aetherRow) {
+                return -18;
             } else if (position == proxyAddRow) {
                 return -3;
             } else if (position == useProxyRow) {
@@ -1522,7 +1629,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         public int getItemViewType(int position) {
             if (position == useProxyShadowRow || position == proxyDisableShadowRow || position == proxyShadowRow) {
                 return VIEW_TYPE_SHADOW;
-            } else if (position == proxyAddRow || position == deleteAllRow || position == proxyDisableRow) {
+            } else if (position == aetherRow || position == proxyAddRow || position == deleteAllRow || position == proxyDisableRow) {
                 return VIEW_TYPE_TEXT_SETTING;
             } else if (position == useProxyRow) {
                 return VIEW_TYPE_PROXY_MAIN_CHECK;

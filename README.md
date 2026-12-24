@@ -23,6 +23,10 @@
   ([`plugins-pysdk`](plugins-pysdk/README.md)).
 - Material You themes, icon packs and alternative app icons.
 - A long list of interface and chat options that the official client does not have.
+- An optional **Aether** local proxy for ARM64 builds (Settings → Proxy). Aether v2.5.0 is bundled
+  unmodified under AGPL-3.0 and listens only on `127.0.0.1:1819`. It is a network proxy, not a
+  Telegram login bypass; login still requires your own `API_ID`/`API_HASH`. License, notices and
+  source offer: [`third_party/aether/`](third_party/aether/README.md) and `assets/aether/` in the APK.
 
 Releases are published in [@exteraReleases](https://t.me/exteraReleases).
 

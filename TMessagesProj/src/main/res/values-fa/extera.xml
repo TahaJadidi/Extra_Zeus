@@ -421,6 +421,15 @@
     <!-- Export data -->
     <string name="ExportDelay">به دلایل امنیتی، شما قادر به شروع دانلود داده‌های خود در %1$s خواهید بود. ما همه دستگاه‌های شما را در مورد درخواست صادرات مطلع کرده‌ایم تا مطمئن شویم که مجاز است و به شما زمان دهید تا در صورت عدم مجوز واکنش نشان دهید.\n\nلطفاً در %2$s بازگردید و درخواست را با همان دستگاه تکرار کنید.</string>
     <string name="ExportInvalid">متأسفیم، شما یک صادرات داده جدید شروع کرده‌اید، بنابراین این صادرات داده لغو شده است.</string>
+    <!-- Aether proxy -->
+    <string name="AetherProxy">پروکسی Aether</string>
+    <string name="AetherProxyStarting">در حال شروع…</string>
+    <string name="AetherProxyRunning">فعال</string>
+    <string name="AetherProxyStopped">غیرفعال</string>
+    <string name="AetherProxyUnsupported">در این دستگاه پشتیبانی نمی‌شود</string>
+    <string name="AetherProxyStarted">پروکسی Aether روی 127.0.0.1:1819 فعال شد.</string>
+    <string name="AetherProxyError">راه‌اندازی پروکسی Aether ممکن نشد.</string>
+
     <!-- ExtraZeus badges -->
     <string name="ExtraZeusBadges">نشان‌های ExtraZeus</string>
     <string name="ExtraZeusBadgeTitle">نشان ExtraZeus</string>

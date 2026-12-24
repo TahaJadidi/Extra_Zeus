@@ -117,6 +117,7 @@
         android:allowAudioPlaybackCapture="true"
         tools:replace="android:supportsRtl"
         android:usesCleartextTraffic="true"
+        android:extractNativeLibs="true"
         android:enableOnBackInvokedCallback="true">
 
         <meta-data

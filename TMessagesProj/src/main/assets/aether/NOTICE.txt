@@ -1,0 +1,26 @@
+Aether v2.5.0 - bundled third-party component
+=============================================
+
+ExtraZeus bundles the original, unmodified Aether v2.5.0 executable for
+Android ARM64 as `lib/arm64-v8a/libaether.so` inside the APK. The app only
+starts and stops this executable as an optional local SOCKS5 proxy on
+127.0.0.1:1819; it does not patch or modify Aether.
+
+Upstream project: Aether by CluvexStudio
+Source repository: https://github.com/CluvexStudio/Aether
+Source for this exact version: https://github.com/CluvexStudio/Aether/tree/v2.5.0
+Release archive: https://github.com/CluvexStudio/Aether/releases/download/v2.5.0/aether-android-arm64.tar.gz
+Release archive SHA-256: 24e5ada7cab528da4c876c6686c3b67f3500a70e4a146139f18a620800c12c5f
+Bundled executable SHA-256: 116ba398d5fd83fd95732293a233ba5a5c25753620f1678ccbd096501cef72a1
+
+License: GNU Affero General Public License v3.0 only (AGPL-3.0-only)
+License text: assets/aether/LICENSE
+Third-party notices: assets/aether/THIRD-PARTY-NOTICES.txt
+
+Aether is a separate project and is not affiliated with ExtraZeus or
+exteraGram. The Aether name and branding belong to CluvexStudio and the Aether
+project. Corresponding source for the bundled binary is offered at the source
+repository and release archive URLs above.
+
+Aether is a network proxy feature only. It does not provide Telegram API
+credentials and is not a Telegram login bypass.

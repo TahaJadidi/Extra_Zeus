@@ -6,11 +6,11 @@ on:
       tag:
         description: Release tag
         required: true
-        default: v13.2.2-extrazeus.2
+        default: v13.2.2-extrazeus.3
       title:
         description: Release title
         required: true
-        default: ExtraZeus 13.2.2 - Material 3 (Branding & Badges)
+        default: ExtraZeus 13.2.2 - Material 3 (Aether Proxy)
       prerelease:
         description: Mark as pre-release
         type: boolean
@@ -147,6 +147,8 @@ jobs:
           - Removed exteraGram support/donation entries from settings and badge flows
           - Material 3 color engine: dynamic system colors on Android 12+, baseline fallback below, light/dark/AMOLED surfaces
           - M3 colors toggle in Settings -> Appearance -> Material Design 3 -> Material 3 Colors
+          - Optional Aether v2.5.0 proxy row in Settings -> Proxy (bundled unmodified ARM64 binary, AGPL-3.0; license, notices and source offer in third_party/aether and APK assets/aether; auto-starts when selected, local SOCKS5 127.0.0.1:1819)
+          - Aether is only a network proxy option, not a Telegram login bypass; Telegram login still requires your own API_ID/API_HASH
           - Built from commit ${{ github.sha }}
           - Signed release APK (verified with apksigner)
 
