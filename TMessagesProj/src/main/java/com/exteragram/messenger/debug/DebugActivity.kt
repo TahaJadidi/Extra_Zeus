@@ -26,8 +26,6 @@ import com.exteragram.messenger.api.ApiController
 import com.exteragram.messenger.api.db.ExteraDatabase
 import com.exteragram.messenger.plugins.PythonSdkUpdateDebug
 import com.exteragram.messenger.plugins.analyzer.AnalyzerUpdateDebug
-import com.exteragram.messenger.components.SupporterBottomSheet
-import com.exteragram.messenger.components.SupporterWelcomeSheet
 import com.exteragram.messenger.preferences.BasePreferencesActivity
 import com.exteragram.messenger.utils.network.RemoteUtils
 import org.telegram.messenger.AndroidUtilities
@@ -54,8 +52,6 @@ class DebugActivity : BasePreferencesActivity() {
         FORCE_REFRESH_REMOTE_CONFIG,
         CLEAR_DB,
         CLEAR_TRANSLATIONS,
-        SHOW_SUPPORTER_WELCOME,
-        SHOW_SUPPORTER_PROMO,
         SET_IPCONFIG_OVERRIDE,
         CLEAR_IPCONFIG_OVERRIDE,
         HEAP_MONITOR,
@@ -83,7 +79,7 @@ class DebugActivity : BasePreferencesActivity() {
             .setChecked(debugCameraMetrics))
         items.add(UItem.asCheck(DebugItem.FORCE_COMPACT_SAVED_MUSIC.getId(), "Compact Saved Music view")
             .setChecked(forceCompactSavedMusic))
-        items.add(UItem.asCheck(DebugItem.DISABLE_API_REQUESTS.getId(), "Disable exteraGram API requests")
+        items.add(UItem.asCheck(DebugItem.DISABLE_API_REQUESTS.getId(), "Disable ExtraZeus API requests")
             .setChecked(disableApiRequests))
         items.add(UItem.asCheck(DebugItem.DISABLE_CHAT_FADE_WALLPAPER_BLEND.getId(), "Disable chat fade wallpaper blend")
             .setChecked(disableChatFadeWallpaperBlend))
@@ -94,10 +90,8 @@ class DebugActivity : BasePreferencesActivity() {
         items.add(UItem.asShadow())
 
         items.add(UItem.asButton(DebugItem.FORCE_REFRESH_REMOTE_CONFIG.getId(), "Refresh Remote Config"))
-        items.add(UItem.asButton(DebugItem.CLEAR_DB.getId(), "Clear exteraDatabase"))
+        items.add(UItem.asButton(DebugItem.CLEAR_DB.getId(), "Clear ExtraZeus database"))
         items.add(UItem.asButton(DebugItem.CLEAR_TRANSLATIONS.getId(), "Clear translations cache"))
-        items.add(UItem.asButton(DebugItem.SHOW_SUPPORTER_WELCOME.getId(), "Show supporter welcome sheet"))
-        items.add(UItem.asButton(DebugItem.SHOW_SUPPORTER_PROMO.getId(), "Show supporter promo sheet"))
         items.add(UItem.asShadow())
 
         items.add(UItem.asButton(DebugItem.SET_IPCONFIG_OVERRIDE.getId(), "Set ipconfigv3 override", getIpConfigOverrideValue()))
@@ -225,8 +219,6 @@ class DebugActivity : BasePreferencesActivity() {
                     ).show()
                 }
             }
-            DebugItem.SHOW_SUPPORTER_WELCOME -> SupporterWelcomeSheet.show(this, SupporterWelcomeSheet.MODE_GRANTED)
-            DebugItem.SHOW_SUPPORTER_PROMO -> showDialog(SupporterBottomSheet(this, null, resourceProvider))
             DebugItem.SET_IPCONFIG_OVERRIDE -> showIpConfigOverrideDialog()
             DebugItem.CLEAR_IPCONFIG_OVERRIDE -> {
                 ConnectionsManager.setDebugDnsConfigOverride(null)

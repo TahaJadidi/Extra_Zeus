@@ -99,7 +99,6 @@ object BadgesController {
             val schemaStale = ApiController.isProfilesSchemaStale()
             AndroidUtilities.runOnUIThread {
                 notifyBadgesChanged()
-                if (!schemaStale) SupporterWelcomeController.check()
             }
         }
     }
@@ -143,7 +142,6 @@ object BadgesController {
         apiBadgeSource.applySync(profiles)
         AndroidUtilities.runOnUIThread {
             notifyBadgesChanged()
-            SupporterWelcomeController.check()
         }
     }
 

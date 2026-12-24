@@ -46,7 +46,6 @@ import androidx.dynamicanimation.animation.SpringForce;
 import com.exteragram.messenger.utils.ui.AccountsUiHelper;
 import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.badges.BadgesController;
-import com.exteragram.messenger.components.supporter.SupporterBadgeEditSheet;
 import com.exteragram.messenger.utils.AppUtils;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -360,15 +359,7 @@ public class DrawerContainer extends FrameLayout implements NotificationCenter.N
         }
         closeDrawer(true);
 
-        if (!BadgesController.INSTANCE.canChangeBadge()) {
-            BadgesController.INSTANCE.openProfileBadge(fragment, UserConfig.getInstance(UserConfig.selectedAccount).getCurrentUser(), fragment.getResourceProvider());
-            return;
-        }
-
-        SupporterBadgeEditSheet.show(fragment, () -> {
-            headerView.updateUserInfo();
-            accountPickerView.loadAccounts();
-        });
+        BadgesController.INSTANCE.openProfileBadge(fragment, UserConfig.getInstance(UserConfig.selectedAccount).getCurrentUser(), fragment.getResourceProvider());
     }
 
     private void showAccountPreview(int account) {

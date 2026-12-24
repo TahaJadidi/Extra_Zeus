@@ -21,7 +21,6 @@ import android.os.Bundle
 import android.provider.OpenableColumns
 import com.exteragram.messenger.ExteraFileHandler
 import com.exteragram.messenger.backup.PreferencesUtils
-import com.exteragram.messenger.components.SupporterBottomSheet
 import com.exteragram.messenger.feed.ui.FeedActivity
 import com.exteragram.messenger.plugins.PluginsController
 import com.exteragram.messenger.pluginsEngine
@@ -73,8 +72,8 @@ object IntentsController {
             }
         },
         "support" to {
-            getSafeLastFragment()?.let { fragment ->
-                fragment.showDialog(SupporterBottomSheet(fragment, null, fragment.resourceProvider))
+            AndroidUtilities.runOnUIThread {
+                LaunchActivity.instance.presentFragment(OtherPreferencesActivity())
             }
         },
         "donate" to {
