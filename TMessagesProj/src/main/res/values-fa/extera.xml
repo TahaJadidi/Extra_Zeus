@@ -21,6 +21,7 @@
     <string name="Supporter">**%1$s** از توسعه‌ی **ExtraZeus** حمایت کرد و یک نشان ویژه دریافت کرد.</string>
     <string name="OfficialChannel">**%1$s** منبع رسمی **ExtraZeus** است.</string>
     <string name="NoSuchSetting">به نظر می‌رسد چنین تنظبماتی وجود ندارد.</string>
+    <string name="LoginApiCredentialsRejected">تلگرام اعتبارنامه API این نسخه را رد کرد (API ID عمومی یا نامعتبر). با ساخت یک API_ID و API_HASH شخصی در my.telegram.org برنامه را دوباره بسازید.</string>
     <string name="SettingLinkToSavedMessages">تنظیم ارسال لینک به **پیام‌های ذخیره شده**.</string>
     <string name="SettingLinkToUser">لینک تنظیمات به **%1$s** ارسال شد.</string>
     <string name="SettingLinkToChats">لینک تنظیمات به **%1$s** ارسال شد.</string>

@@ -72,6 +72,7 @@ import android.text.style.ForegroundColorSpan;
 import android.text.style.ImageSpan;
 import android.text.style.ReplacementSpan;
 import android.util.Base64;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
@@ -1208,6 +1209,21 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         builder.setMessage(text);
         builder.setPositiveButton(getString("OK", R.string.OK), null);
         showDialog(builder.create());
+    }
+
+    private void showSendCodeError(TLRPC.TL_error error) {
+        String errorInfo = error == null ? "unknown" : error.code + " " + error.text;
+        FileLog.e("LoginActivity sendCode failed: " + errorInfo);
+        Log.e("tmessages", "LoginActivity sendCode failed: " + errorInfo);
+        String message;
+        if (error != null && ("API_ID_PUBLISHED_FLOOD".equals(error.text) || "API_ID_INVALID".equals(error.text))) {
+            message = getString("LoginApiCredentialsRejected", R.string.LoginApiCredentialsRejected);
+        } else if (error == null || error.text == null || error.text.isEmpty()) {
+            message = getString(R.string.ErrorOccurred) + (error != null ? " (" + error.code + ")" : "");
+        } else {
+            message = getString(R.string.ErrorOccurred) + "\n" + error.code + " " + error.text;
+        }
+        needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), message);
     }
 
     private void onFieldError(View view, boolean allowErrorSelection) {
@@ -3208,8 +3224,15 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         } else if (error.text.startsWith("FLOOD_WAIT")) {
                             needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString("FloodWait", R.string.FloodWait));
                         } else if (error.code != -1000) {
-                            AlertsCreator.processError(currentAccount, error, LoginActivity.this, req, phoneInputData.phoneNumber);
+                            Dialog dialog = AlertsCreator.processError(currentAccount, error, LoginActivity.this, req, phoneInputData.phoneNumber);
+                            if (dialog == null && req instanceof TLRPC.TL_auth_sendCode) {
+                                showSendCodeError(error);
+                            }
+                        } else if (req instanceof TLRPC.TL_auth_sendCode) {
+                            showSendCodeError(error);
                         }
+                    } else if (req instanceof TLRPC.TL_auth_sendCode) {
+                        showSendCodeError(error);
                     }
                 }
                 if (!isRequestingFirebaseSms) {

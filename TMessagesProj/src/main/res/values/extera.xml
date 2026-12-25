@@ -26,6 +26,7 @@
     <string name="Supporter">**%1$s** supported the development of **ExtraZeus** and received an unique badge.</string>
     <string name="OfficialChannel">**%1$s** is the official resource of **ExtraZeus**.</string>
     <string name="NoSuchSetting">It seems that such a setting does not exist.</string>
+    <string name="LoginApiCredentialsRejected">Telegram rejected this build\'s API credentials (public or invalid API ID). Create your own API_ID and API_HASH at my.telegram.org and rebuild the app with them.</string>
     <string name="SettingLinkToSavedMessages">Setting link sent to **Saved Messages**.</string>
     <string name="SettingLinkToUser">Setting link sent to **%1$s**.</string>
     <string name="SettingLinkToChats">Setting link sent to **%1$s**.</string>
