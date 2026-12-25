@@ -91,6 +91,18 @@ jobs:
             echo "::error::Release signing secrets are missing (KEYSTORE_BASE64, SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD, SIGNING_KEY_STORE_PASSWORD)"
             exit 1
           fi
+          case "$APP_ID" in
+            4|6|2040|2496|12935793)
+              echo "::error::APP_ID=$APP_ID is a public Telegram API ID. Telegram rejects auth.sendCode with API_ID_PUBLISHED_FLOOD. Create your own private API credentials at https://my.telegram.org/apps and set the APP_ID and APP_HASH repository secrets."
+              exit 1
+              ;;
+          esac
+          case "$APP_HASH" in
+            014b35b6184100b085b0d0572f9b5103|8da85b0d5bfe62527e5b244c209159c3|a2926e8cbd01ded5bed25b48cf622927)
+              echo "::error::APP_HASH is a published Telegram API hash. Create your own private API credentials at https://my.telegram.org/apps and set the APP_ID and APP_HASH repository secrets."
+              exit 1
+              ;;
+          esac
           mkdir -p TMessagesProj/config
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > TMessagesProj/config/exteraGram.jks
           cat > API_KEYS <<EOF
